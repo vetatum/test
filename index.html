@@ -1,0 +1,529 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>🎁</title>
+  <script>
+    const products = [
+      {
+        name: "Keychron Nape Pro",
+        price: "1 190,-",
+        image: "keychron.png",
+        url: "https://proshop.no/3508860"
+      },
+      {
+        name: "NuPhy Air75 V3",
+        price: "2 190,-",
+        image: "nuphy.png",
+        url: "https://maxgaming.no/no/gaming-tastatur/nuphy-air75-v3-tradlost-tastatur-nebula-black-red-nano-switch"
+      },
+      {
+        name: "Prusa Drybox",
+        price: "398,-",
+        image: "prusa.png",
+        url: "https://polyalkemi.no/prusa/107238"
+      },
+      {
+        name: "Skeppshult Firkantet Morter",
+        price: "1 318,-",
+        image: "mortar.png",
+        url: "https://csmegastore.no/i/26099295"
+      },
+      {
+        name: "Serax Støpjern Tekanne",
+        price: "1 707,-",
+        image: "tea.png",
+        url: "https://nordicnest.no/merkevarer/serax/collage-tekanne-stopejern-12-l"
+      },
+      {
+        name: "iPad mini OLED",
+        price: "8 990,-",
+        image: "ipad.png",
+        url: "https://www.apple.com/no/shop/buy-ipad/ipad-mini/128gb-midnatt-wifi-standard-glass"
+      }
+    ];
+  </script>
+
+  <style>
+    /* =================================================================
+       Page
+       Layout, type, and sizes only. No filters, blend modes, or tilt.
+       Text size, image size, and spacing all come from the tokens below.
+       ================================================================= */
+
+    :root {
+      --page: #101218;
+      --ink: #f2f3f8;
+      --muted: #bbc2d1;
+      --card: #1c202b;
+      --line: #363c49;
+      --well: #262d3b;
+      --well-ink: #d0d6e3;
+      --accent: #a7e7dc;
+
+      --page-width: 760px;
+      --page-margin: 64px;
+      --page-pad: 20px;
+      --page-gap: 28px;
+      --media-col: 38%;
+      --image-size: 180px;
+      --media-pad: 24px;
+      --title-size: 24px;
+      --price-size: 14px;
+      --note-size: 13px;
+      --copy-pad: 28px 48px 28px 28px;
+      --arrow-top: 16px;
+      --arrow-right: 20px;
+    }
+
+    @media (max-width: 480px) {
+      :root {
+        --page-margin: 24px;
+        --page-pad: 16px;
+        --page-gap: 20px;
+        --image-size: 130px;
+        --media-pad: 12px;
+        --title-size: 16px;
+        --copy-pad: 36px 36px 18px 18px;
+        --arrow-top: 14px;
+        --arrow-right: 14px;
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--page);
+      color: var(--ink);
+      font: 16px/1.5 system-ui, sans-serif;
+    }
+
+    main {
+      display: grid;
+      gap: var(--page-gap);
+      max-width: var(--page-width);
+      margin: var(--page-margin) auto;
+      padding: 0 var(--page-pad);
+    }
+
+    .product__link {
+      display: grid;
+      grid-template-columns: var(--media-col) minmax(0, 1fr);
+      position: relative;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--card);
+      box-shadow: 0 14px 32px #0005;
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .product__link:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 5px;
+    }
+
+    .product__media {
+      display: grid;
+      place-items: center;
+      position: relative;
+      min-height: calc(var(--image-size) + 2 * var(--media-pad));
+      padding: var(--media-pad);
+      background: var(--well);
+      color: var(--well-ink);
+      font-size: var(--note-size);
+      text-align: center;
+    }
+
+    .product__well {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      border-radius: 11px 0 0 11px;
+      pointer-events: none;
+    }
+
+    .product__photo,
+    .product__note {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+    }
+
+    .product__media img {
+      display: block;
+      width: 100%;
+      height: var(--image-size);
+      object-fit: contain;
+    }
+
+    .product__copy {
+      position: relative;
+      z-index: 2;
+      align-self: center;
+      padding: var(--copy-pad);
+      overflow-wrap: anywhere;
+    }
+
+    .product__name {
+      margin: 0;
+      font-size: var(--title-size);
+      font-weight: 600;
+      line-height: 1.35;
+    }
+
+    .product__price {
+      margin: 12px 0 0;
+      color: var(--muted);
+      font-size: var(--price-size);
+      white-space: nowrap;
+    }
+
+    .product__arrow {
+      position: absolute;
+      top: var(--arrow-top);
+      right: var(--arrow-right);
+      z-index: 2;
+      color: var(--accent);
+      font-size: 20px;
+      line-height: 1;
+    }
+
+    /* =================================================================
+       Effects
+       Hover-tilt variables drive the card. CSS does the drawing:
+       rotation, glare position, and the photo's stacked-3d pop.
+       Do not set font-size, image height, padding, or grid here.
+       The photo must stay outside .product__well — blend modes and
+       overflow in that well would flatten preserve-3d.
+       The lift is on .product__photo, not the img. A filter on the
+       transformed element flattens translateZ, so the shadow stays on the img.
+       ================================================================= */
+
+    @property --hover-tilt-x {
+      syntax: "<number>";
+      inherits: true;
+      initial-value: 0.5;
+    }
+
+    @property --hover-tilt-y {
+      syntax: "<number>";
+      inherits: true;
+      initial-value: 0.5;
+    }
+
+    @property --hover-tilt-opacity {
+      syntax: "<number>";
+      inherits: true;
+      initial-value: 0;
+    }
+
+    .product {
+      --hover-tilt-x: 0.5;
+      --hover-tilt-y: 0.5;
+      --hover-tilt-opacity: 0;
+      --hover-tilt-rotation-x: 9deg;
+      --hover-tilt-rotation-y: 7deg;
+      perspective: 800px;
+      /* Same derived variables as hover-tilt. x/y are 0–1. */
+      --shadow-x: calc(var(--hover-tilt-x) * 2 - 1);
+      --shadow-y: calc(var(--hover-tilt-y) * 2 - 1);
+      --gradient-x: calc(var(--hover-tilt-x) * 100%);
+      --gradient-y: calc(var(--hover-tilt-y) * 100%);
+      --rotation-x: calc(var(--hover-tilt-y) * var(--hover-tilt-rotation-y) * 2 - var(--hover-tilt-rotation-y));
+      --rotation-y: calc((1 - var(--hover-tilt-x)) * var(--hover-tilt-rotation-x) * 2 - var(--hover-tilt-rotation-x));
+      transition: --hover-tilt-opacity 0.35s ease;
+    }
+
+    .product__link {
+      /* Repaints the card fill so the gradient can show in the border. */
+      background:
+        linear-gradient(var(--card), var(--card)) padding-box,
+        linear-gradient(125deg, #81ddd8, #a78bd4, #e6b9d1, #81ddd8) border-box;
+      transform: rotateX(var(--rotation-x)) rotateY(var(--rotation-y));
+      transform-style: preserve-3d;
+      transition: transform 0.12s ease-out, box-shadow 0.2s, border-color 0.2s;
+    }
+
+    .product__media {
+      /* A transform is required or preserve-3d does not apply to the photo. */
+      transform: translateZ(0);
+      transform-style: preserve-3d;
+      /* How far the photo lifts. Z is twice this, same as hover-tilt stacked-3d. */
+      --depth: 50px;
+      --layer-z: max(var(--hover-tilt-opacity) * var(--depth), 0px);
+      --shadow-opacity: calc(var(--hover-tilt-opacity) * 0.62);
+      --shadow-size: calc(var(--depth) / 3.5);
+      --shadow-offset: calc(var(--depth) / 6);
+    }
+
+    .holo,
+    .holo::before {
+      position: absolute;
+      inset: 0;
+    }
+
+    .holo {
+      --paint-x: 50%;
+      --paint-y: 50%;
+      --paint-angle: 0deg;
+      --paint-hue: 0deg;
+      z-index: 0;
+      pointer-events: none;
+      isolation: isolate;
+      background: conic-gradient(
+        from var(--paint-angle) at var(--paint-x) var(--paint-y),
+        #ffe856, #70d66b, #28bfd5, #6979ee, #d642b0, #f05b74, #ffe856
+      );
+      filter: hue-rotate(var(--paint-hue))
+        saturate(calc(0.35 + var(--hover-tilt-opacity) * 0.65))
+        brightness(calc(0.8 + var(--hover-tilt-opacity) * 0.2));
+    }
+
+    .holo::before {
+      content: "";
+      background: radial-gradient(
+        farthest-corner circle at var(--gradient-x) var(--gradient-y),
+        hsla(150, 20%, 10%, 1) 10%,
+        hsla(177, 22%, 80%, 0.1) 50%,
+        hsla(0, 0%, 95%, 0.98) 90%
+      );
+      filter: brightness(1) contrast(1) saturate(0.9);
+      mix-blend-mode: soft-light;
+    }
+
+    .product__well {
+      isolation: isolate;
+    }
+
+    .product__well::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(
+        farthest-corner circle at var(--gradient-x) var(--gradient-y),
+        #fff 0%,
+        #8b8e9633 45%,
+        #333e 130%
+      );
+      mix-blend-mode: soft-light;
+      opacity: calc(var(--hover-tilt-opacity) * 0.3);
+    }
+
+    /* Pop lives on the wrapper. A filter on the transformed element flattens translateZ. */
+    .product__photo {
+      transform: translate3d(
+        calc(var(--shadow-x) * 10px * var(--hover-tilt-opacity)),
+        calc(var(--shadow-y) * 8px * var(--hover-tilt-opacity)),
+        calc(var(--layer-z) * 2)
+      );
+    }
+
+    .product__photo img {
+      filter: drop-shadow(
+        calc(var(--shadow-x) * var(--shadow-offset))
+        calc(var(--shadow-y) * var(--shadow-offset) + 14px)
+        var(--shadow-size)
+        rgb(0 0 0 / var(--shadow-opacity))
+      );
+      transition: filter 0.35s ease;
+    }
+
+    @media (hover: hover) {
+      .product:hover,
+      .product:focus-within {
+        --hover-tilt-opacity: 1;
+      }
+
+      .product:hover .product__link,
+      .product:focus-within .product__link {
+        border-color: transparent;
+        box-shadow:
+          calc(var(--shadow-x) * 16px) calc(18px + var(--shadow-y) * 14px) 40px #0007,
+          0 0 24px #96c5ed26;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .product,
+      .product:hover,
+      .product:focus-within {
+        --hover-tilt-opacity: 0;
+        transition: none;
+      }
+
+      .product__link,
+      .product__photo,
+      .product__photo img { transform: none; filter: none; transition: none; }
+      .holo,
+      .product__well::after { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <main id="products" aria-label="Selected products">
+    <noscript>Enable JavaScript to view the products.</noscript>
+  </main>
+
+  <template id="product">
+    <article class="product">
+      <a class="product__link" target="_blank" rel="noopener noreferrer">
+        <div class="product__media">
+          <div class="product__well" aria-hidden="true">
+            <div class="holo" aria-hidden="true"></div>
+          </div>
+          <div class="product__photo"></div>
+        </div>
+        <div class="product__copy">
+          <h2 class="product__name"></h2>
+          <p class="product__price"></p>
+        </div>
+        <span class="product__arrow" aria-hidden="true">&#8599;</span>
+      </a>
+    </article>
+  </template>
+
+  <script>
+    "use strict";
+
+    const list = document.querySelector("#products");
+    const template = document.querySelector("#product");
+    const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+
+    function clampPercent(pointer, origin, size) {
+      const value = ((pointer - origin) / size) * 100;
+      return Math.min(100, Math.max(0, value));
+    }
+
+    function missingImage(text) {
+      const note = document.createElement("span");
+      note.className = "product__note";
+      note.textContent = text;
+      return note;
+    }
+
+    function addImage(photo, product) {
+      const media = photo.parentElement;
+
+      if (!product.image) {
+        media.append(missingImage("Image not provided"));
+        return;
+      }
+
+      const image = document.createElement("img");
+      image.src = `assets/${product.image}`;
+      image.alt = product.name;
+      image.loading = "lazy";
+      image.addEventListener("error", () => {
+        image.remove();
+        media.append(missingImage("Image unavailable"));
+      });
+      photo.append(image);
+    }
+
+    /* Paint is chosen once per card so a reload feels like a new set. */
+    function varyPaint(holo) {
+      const percent = (min, max) => `${min + Math.random() * (max - min)}%`;
+      const turn = () => `${Math.random() * 360}deg`;
+
+      holo.style.setProperty("--paint-x", percent(25, 75));
+      holo.style.setProperty("--paint-y", percent(25, 75));
+      holo.style.setProperty("--paint-angle", turn());
+      holo.style.setProperty("--paint-hue", turn());
+    }
+
+    /* Pointer only. Rotation, glare, and the photo pop are CSS. */
+    function setPointer(card, x, y) {
+      card.style.setProperty("--hover-tilt-x", (x / 100).toFixed(4));
+      card.style.setProperty("--hover-tilt-y", (y / 100).toFixed(4));
+    }
+
+    function clearPointer(card) {
+      card.style.removeProperty("--hover-tilt-x");
+      card.style.removeProperty("--hover-tilt-y");
+    }
+
+    /* Listen on the card, not the tilted link, so the hit box stays put. */
+    function trackPointer(card) {
+      let frame = 0;
+
+      function reset() {
+        cancelAnimationFrame(frame);
+        frame = 0;
+        clearPointer(card);
+      }
+
+      card.addEventListener("pointermove", (event) => {
+        if (event.pointerType === "touch" || reduceMotion.matches) return;
+
+        const box = card.getBoundingClientRect();
+        const x = clampPercent(event.clientX, box.left, box.width);
+        const y = clampPercent(event.clientY, box.top, box.height);
+
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(() => {
+          frame = 0;
+          setPointer(card, x, y);
+        });
+      });
+
+      card.addEventListener("pointerleave", reset);
+      card.addEventListener("pointercancel", reset);
+      reduceMotion.addEventListener("change", reset);
+    }
+
+    function renderProduct(product) {
+      const view = template.content.cloneNode(true);
+      const card = view.querySelector(".product");
+      const link = view.querySelector("a");
+
+      const price = product.price ?? "";
+      link.href = product.url;
+      link.setAttribute(
+        "aria-label",
+        `${product.name}, ${price} (opens in a new tab)`
+      );
+      view.querySelector(".product__name").textContent = product.name;
+      view.querySelector(".product__price").textContent = price;
+      addImage(view.querySelector(".product__photo"), product);
+      varyPaint(view.querySelector(".holo"));
+      trackPointer(card);
+
+      return view;
+    }
+
+    function shuffle(array) {
+      return array
+        .map(value => ({ value, sort: Math.random() }))
+        .sort((a, b) => a.sort - b.sort)
+        .map(({ value }) => value)
+    }
+
+    function init() {
+      try {
+        if (!list || !template) return;
+        if (!Array.isArray(products)) throw new Error("products must be an array");
+        const shuffled = shuffle(products)
+
+        for (const product of shuffled) {
+          if (!product || !product.name || !product.url) {
+            console.warn("Skipped a product missing name or url", product);
+            continue;
+          }
+          list.append(renderProduct(product));
+        }
+      } catch (error) {
+        console.error(error);
+        if (list) {
+          list.textContent = "Could not read the product list. Check the catalog at the top of this file.";
+        }
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
